@@ -1,0 +1,442 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <title>โปรแกรมอ่าน IPA BY ประดิษฐภาษา</title>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="โปรแกรมอ่านเสียงสัทอักษรสากล (IPA) โดยประดิษฐภาษา พร้อมตารางเสียงและตัวเลือกสำเนียง">
+  <meta name="keywords" content="IPA, สัทศาสตร์, ออกเสียง, ประดิษฐภาษา, ครูอาร์เธอร์, วิทยา หมายมั่น">
+  
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Kanit:wght@300;400;500&family=Nunito:wght@400;600;700&display=swap" rel="stylesheet">
+
+  <style>
+    :root {
+      --bg-color: #f3e5f5; /* Light Lavender */
+      --primary-color: #d1c4e9; /* Soft Purple */
+      --secondary-color: #b39ddb; /* Deeper Purple */
+      --accent-color: #ffc1e3; /* Soft Pink */
+      --text-color: #4a235a; /* Dark Purple */
+      --shadow-color: rgba(149, 117, 205, 0.2);
+      --font-primary: 'Nunito', 'Kanit', sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: var(--font-primary);
+      background-color: var(--bg-color);
+      color: var(--text-color);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-start; /* Align to top */
+      min-height: 100vh;
+      padding: 2rem 1rem;
+    }
+    
+    #home-icon {
+        position: fixed;
+        top: 20px;
+        right: 25px;
+        z-index: 1000;
+        transition: transform 0.2s ease;
+    }
+    #home-icon svg {
+        width: 36px;
+        height: 36px;
+        fill: var(--secondary-color);
+        opacity: 0.8;
+    }
+    #home-icon:hover {
+        transform: scale(1.1);
+    }
+    #home-icon:hover svg {
+        opacity: 1;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 600px;
+      background-color: white;
+      padding: 2rem;
+      border-radius: 20px;
+      box-shadow: 0 10px 30px var(--shadow-color);
+      text-align: center;
+      margin-bottom: 2rem;
+      margin-top: 2rem;
+    }
+
+    h1 {
+      font-family: 'Kanit', sans-serif;
+      font-size: 2rem;
+      font-weight: 500;
+      line-height: 1.4;
+      margin-bottom: 1.5rem;
+      color: var(--text-color);
+    }
+
+    .form-group {
+      margin-bottom: 1.5rem;
+      text-align: left;
+    }
+
+    label {
+      display: block;
+      margin-bottom: 0.5rem;
+      font-weight: 600;
+      font-size: 0.9rem;
+    }
+
+    input[type="text"],
+    select {
+      width: 100%;
+      padding: 0.8rem 1rem;
+      border-radius: 12px;
+      border: 2px solid var(--primary-color);
+      font-size: 1.2rem;
+      transition: all 0.3s ease;
+      background-color: #fff;
+    }
+    input[type="text"] {
+        font-family: 'Roboto Mono', monospace;
+    }
+    select {
+        font-family: var(--font-primary);
+        font-size: 1rem;
+        -webkit-appearance: none;
+        appearance: none;
+        background-image: url('data:image/svg+xml;charset=US-ASCII,%3Csvg%20width%3D%2220%22%20height%3D%2220%22%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%3E%3Cpath%20d%3D%22M5%208l5%205%205-5z%22%20fill%3D%22%234a235a%22/%3E%3C/svg%3E');
+        background-repeat: no-repeat;
+        background-position: right 1rem center;
+        padding-right: 3rem;
+    }
+
+    input[type="text"]:focus,
+    select:focus {
+      outline: none;
+      border-color: var(--secondary-color);
+      box-shadow: 0 0 0 4px var(--shadow-color);
+    }
+    
+    button#submit {
+      width: 100%;
+      padding: 0.9rem 1rem;
+      font-family: var(--font-primary);
+      font-size: 1.1rem;
+      font-weight: 700;
+      color: var(--text-color);
+      background-color: var(--accent-color);
+      border: none;
+      border-radius: 12px;
+      cursor: pointer;
+      transition: all 0.3s ease;
+    }
+    button#submit:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 6px 15px rgba(255, 193, 227, 0.6);
+    }
+    button#submit:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+
+    .audio-player {
+        margin-top: 1.5rem;
+        height: 40px;
+    }
+    audio {
+        width: 100%;
+    }
+    .error-message {
+        display: none;
+        color: #d32f2f;
+        margin-top: 1rem;
+    }
+
+    .ipa-chart-container {
+      width: 100%;
+      max-width: 1100px;
+      background-color: white;
+      padding: 1.5rem;
+      border-radius: 20px;
+      box-shadow: 0 10px 30px var(--shadow-color);
+      margin-bottom: 2rem;
+    }
+
+    .ipa-table {
+      width: 100%;
+      border-collapse: separate;
+      border-spacing: 5px;
+      table-layout: fixed;
+    }
+
+    .ipa-table caption {
+      font-size: 1.5rem;
+      font-weight: 700;
+      margin-bottom: 1rem;
+    }
+
+    .ipa-table th {
+      font-weight: 600;
+      font-size: 0.75rem;
+      padding: 0.5rem 0.2rem;
+      vertical-align: middle;
+    }
+    .ipa-table th.manner {
+      text-align: right;
+      font-size: 0.85rem;
+    }
+
+    .ipa-table td {
+      background-color: #fafafa;
+      border-radius: 8px;
+      padding: 0.2rem;
+      font-size: 1.3rem;
+      text-align: center;
+    }
+    
+    .ipa-char {
+      display: inline-block;
+      padding: 0.4rem 0.6rem;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all 0.2s ease-in-out;
+      user-select: none;
+    }
+    .ipa-char:hover {
+      background-color: var(--secondary-color);
+      color: white;
+      transform: scale(1.15);
+    }
+    
+    footer {
+        font-size: 0.9rem;
+        text-align: center;
+        opacity: 0.8;
+        line-height: 1.7;
+    }
+    footer a {
+        color: var(--secondary-color);
+        font-weight: 600;
+        text-decoration: none;
+        border-bottom: 1px dotted var(--secondary-color);
+    }
+    footer a:hover {
+        color: var(--text-color);
+        border-bottom-style: solid;
+    }
+
+    @media (max-width: 768px) {
+        body { padding: 1rem; }
+        .container { margin-top: 3rem; }
+        h1 { font-size: 1.8rem; }
+        .ipa-table { border-spacing: 2px; }
+        .ipa-table th { font-size: 0.6rem; }
+        .ipa-table td { font-size: 1rem; }
+        .ipa-char { padding: 0.3rem; }
+    }
+  </style>
+</head>
+<body>
+
+  <a id="home-icon" href="https://arthur2548.github.io/conlang-wit/" title="กลับหน้าหลักของประดิษฐภาษา">
+    <svg viewBox="0 0 24 24"><path d="M10,20V14H14V20H19V12H22L12,3L2,12H5V20H10Z" /></svg>
+  </a>
+
+  <div class="container">
+    <h1>โปรแกรมอ่าน IPA<br>BY ประดิษฐภาษา</h1>
+    <form id="main-form">
+      <div class="form-group">
+        <label for="ipa-text">ป้อนสัญลักษณ์ IPA ✍️</label>
+        <input type="text" id="ipa-text" placeholder="เช่น pɪdʒən">
+      </div>
+      <div class="form-group">
+        <label for="voice-select">เลือกสำเนียง 🌐</label>
+        <select id="voice-select"></select>
+      </div>
+      <button id="submit" type="submit">อ่านออกเสียง 🔊</button>
+      <div class="audio-player"></div>
+      <div class="error-message"></div>
+    </form>
+  </div>
+
+  <div class="ipa-chart-container">
+    <!-- IPA Tables remain unchanged from the previous version -->
+    <table class="ipa-table">
+        <caption>ตารางพยัญชนะ 🗣️</caption>
+        <thead>
+            <tr>
+                <th></th><th colspan="2">ริมฝีปาก</th><th colspan="2">ริมฝีปากกับฟัน</th><th colspan="2">ฟัน</th><th colspan="2">ปุ่มเหงือก</th><th colspan="2">หลังปุ่มเหงือก</th><th colspan="2">เพดานแข็งม้วนลิ้น</th><th colspan="2">เพดานแข็ง</th><th colspan="2">เพดานอ่อน</th><th colspan="2">ลิ้นไก่</th><th colspan="1">เส้นเสียง</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <th class="manner">กัก</th><td><span class="ipa-char">p</span></td><td><span class="ipa-char">b</span></td><td></td><td></td><td></td><td></td><td><span class="ipa-char">t</span></td><td><span class="ipa-char">d</span></td><td></td><td></td><td><span class="ipa-char">ʈ</span></td><td><span class="ipa-char">ɖ</span></td><td><span class="ipa-char">c</span></td><td><span class="ipa-char">ɟ</span></td><td><span class="ipa-char">k</span></td><td><span class="ipa-char">ɡ</span></td><td><span class="ipa-char">q</span></td><td><span class="ipa-char">ɢ</span></td><td><span class="ipa-char">ʔ</span></td>
+            </tr>
+            <tr>
+                <th class="manner">นาสิก</th><td colspan="2"><span class="ipa-char">m</span></td><td colspan="2"><span class="ipa-char">ɱ</span></td><td colspan="2"></td><td colspan="2"><span class="ipa-char">n</span></td><td colspan="2"></td><td colspan="2"><span class="ipa-char">ɳ</span></td><td colspan="2"><span class="ipa-char">ɲ</span></td><td colspan="2"><span class="ipa-char">ŋ</span></td><td colspan="2"><span class="ipa-char">ɴ</span></td><td></td>
+            </tr>
+            <tr>
+                <th class="manner">เสียดแทรก</th><td><span class="ipa-char">ɸ</span></td><td><span class="ipa-char">β</span></td><td><span class="ipa-char">f</span></td><td><span class="ipa-char">v</span></td><td><span class="ipa-char">θ</span></td><td><span class="ipa-char">ð</span></td><td><span class="ipa-char">s</span></td><td><span class="ipa-char">z</span></td><td><span class="ipa-char">ʃ</span></td><td><span class="ipa-char">ʒ</span></td><td><span class="ipa-char">ʂ</span></td><td><span class="ipa-char">ʐ</span></td><td><span class="ipa-char">ç</span></td><td><span class="ipa-char">ʝ</span></td><td><span class="ipa-char">x</span></td><td><span class="ipa-char">ɣ</span></td><td><span class="ipa-char">χ</span></td><td><span class="ipa-char">ʁ</span></td><td><span class="ipa-char">h</span></td>
+            </tr>
+            <tr>
+                <th class="manner">เปิด</th><td colspan="2"></td><td colspan="2"><span class="ipa-char">ʋ</span></td><td colspan="2"></td><td colspan="2"><span class="ipa-char">ɹ</span></td><td colspan="2"></td><td colspan="2"><span class="ipa-char">ɻ</span></td><td colspan="2"><span class="ipa-char">j</span></td><td colspan="2"><span class="ipa-char">ɰ</span></td><td colspan="2"></td><td></td>
+            </tr>
+            <tr>
+                <th class="manner">เปิดข้างลิ้น</th><td colspan="2"></td><td colspan="2"></td><td colspan="2"></td><td colspan="2"><span class="ipa-char">l</span></td><td colspan="2"></td><td colspan="2"><span class="ipa-char">ɭ</span></td><td colspan="2"><span class="ipa-char">ʎ</span></td><td colspan="2"><span class="ipa-char">ʟ</span></td><td colspan="2"></td><td></td>
+            </tr>
+        </tbody>
+    </table>
+    <table class="ipa-table">
+        <caption>ตารางสระ 🎶</caption>
+        <thead>
+            <tr>
+                <th></th><th>หน้า</th><th>กลาง</th><th>หลัง</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <th class="manner">สูง</th><td><span class="ipa-char">i</span> <span class="ipa-char">y</span></td><td><span class="ipa-char">ɨ</span> <span class="ipa-char">ʉ</span></td><td><span class="ipa-char">ɯ</span> <span class="ipa-char">u</span></td>
+            </tr>
+            <tr>
+                <th class="manner">กึ่งสูง</th><td><span class="ipa-char">e</span> <span class="ipa-char">ø</span></td><td><span class="ipa-char">ɘ</span> <span class="ipa-char">ɵ</span></td><td><span class="ipa-char">ɤ</span> <span class="ipa-char">o</span></td>
+            </tr>
+            <tr>
+                <th class="manner">กลาง</th><td></td><td><span class="ipa-char">ə</span></td><td></td>
+            </tr>
+            <tr>
+                <th class="manner">กึ่งต่ำ</th><td><span class="ipa-char">ɛ</span> <span class="ipa-char">œ</span></td><td><span class="ipa-char">ɜ</span> <span class="ipa-char">ɞ</span></td><td><span class="ipa-char">ʌ</span> <span class="ipa-char">ɔ</span></td>
+            </tr>
+            <tr>
+                <th class="manner">ต่ำ</th><td><span class="ipa-char">a</span> <span class="ipa-char">ɶ</span></td><td></td><td><span class="ipa-char">ɑ</span> <span class="ipa-char">ɒ</span></td>
+            </tr>
+        </tbody>
+    </table>
+  </div>
+  
+  <footer>
+    <p>Developer วิทยา หมายมั่น | ครูอาร์เธอร์</p>
+    <p>ติดต่อ : <a href="https://kruarthurclassroom.blogspot.com/" target="_blank" rel="noopener noreferrer">kruarthurclassroom.blogspot.com</a></p>
+    <p>© 2025-2026 All Rights Reserved</p>
+  </footer>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.6.0/jquery.min.js"></script>
+  <script src="https://sdk.amazonaws.com/js/aws-sdk-2.1164.0.min.js"></script>
+
+  <script>
+    // --- Amazon Polly Integration ---
+    AWS.config.region = 'us-east-1';
+    AWS.config.credentials = new AWS.CognitoIdentityCredentials({
+      IdentityPoolId: 'us-east-1:26efe72d-52dc-48c6-9b9e-406755272318',
+    });
+
+    const polly = new AWS.Polly({ apiVersion: '2016-06-10' });
+
+    const languageMap = {
+      "American English": "อังกฤษ (สหรัฐ)", "Australian English": "อังกฤษ (ออสเตรเลีย)",
+      "British English": "อังกฤษ (สหราชอาณาจักร)", "Indian English": "อังกฤษ (อินเดีย)",
+      "New Zealand English": "อังกฤษ (นิวซีแลนด์)", "South African English": "อังกฤษ (แอฟริกาใต้)",
+      "Welsh English": "อังกฤษ (เวลส์)", "Arabic": "อาหรับ", "Chinese Mandarin": "จีนกลาง",
+      "Cantonese": "จีนกวางตุ้ง", "Danish": "เดนมาร์ก", "Dutch": "ดัตช์", "French": "ฝรั่งเศส",
+      "Canadian French": "ฝรั่งเศส (แคนาดา)", "German": "เยอรมัน", "Hindi": "ฮินดี",
+      "Icelandic": "ไอซ์แลนด์", "Italian": "อิตาลี", "Japanese": "ญี่ปุ่น", "Korean": "เกาหลี",
+      "Norwegian": "นอร์เวย์", "Polish": "โปแลนด์", "Brazilian Portuguese": "โปรตุเกส (บราซิล)",
+      "European Portuguese": "โปรตุเกส (ยุโรป)", "Romanian": "โรมาเนีย", "Russian": "รัสเซีย","Portuguese": "โปรตุเกส",
+      "Spanish": "สเปน", "Castilian Spanish": "สเปน (คาสตีล)", "Mexican Spanish": "สเปน (เม็กซิโก)",
+      "US Spanish": "สเปน (สหรัฐฯ)", "US English": "อังกฤษ (สหรัฐฯ)", "Swedish": "สวีเดน",
+      "Turkish": "ตุรกี", "Welsh": "เวลส์"
+    };
+
+    function sendToPolly(text, voiceId) {
+      const presigner = new AWS.Polly.Presigner({}, polly);
+      const params = {
+        OutputFormat: 'mp3',
+        SampleRate: '16000',
+        Text: `<phoneme alphabet='ipa' ph='${text.replace(/[/ˈˌ]/g, '')}'></phoneme>`,
+        TextType: 'ssml',
+        VoiceId: voiceId,
+      };
+
+      const $submitBtn = $('#submit');
+      const $errorMsg = $('.error-message');
+      const $audioPlayer = $('.audio-player');
+
+      $submitBtn.prop('disabled', true);
+      $errorMsg.hide();
+      $audioPlayer.empty();
+
+      presigner.getSynthesizeSpeechUrl(params, (err, url) => {
+        if (err) {
+          console.error('AWS Polly Error:', err);
+          $errorMsg.text('อุ๊ปส์! ไม่สามารถสร้างเสียงได้ ลองตรวจสอบสัญลักษณ์อีกครั้งนะคะ').show();
+          $submitBtn.prop('disabled', false);
+        } else {
+          const audio = `<audio autoplay controls src="${url}"></audio>`;
+          $audioPlayer.html(audio);
+          $submitBtn.prop('disabled', false);
+        }
+      });
+    }
+    
+    function setUpVoiceSelect() {
+        polly.describeVoices({ Engine: 'standard' }, function (err, data) {
+            if (err) {
+                console.error("Could not get voices", err);
+                return;
+            }
+            const voices = data.Voices;
+            const $select = $('#voice-select');
+            
+            // Sorting logic
+            voices.sort((a, b) => {
+                const langA = languageMap[a.LanguageName] || a.LanguageName;
+                const langB = languageMap[b.LanguageName] || b.LanguageName;
+                const nameA = `${langA} - ${a.Name} (${a.Gender[0]})`;
+                const nameB = `${langB} - ${b.Name} (${b.Gender[0]})`;
+                return nameA.localeCompare(nameB, 'th');
+            });
+
+            // Populate select options
+            voices.forEach(voice => {
+                const langName = languageMap[voice.LanguageName] || voice.LanguageName;
+                const optionText = `${langName} - ${voice.Name} (${voice.Gender === 'Female' ? 'หญิง' : 'ชาย'})`;
+                $select.append(`<option value="${voice.Id}">${optionText}</option>`);
+            });
+            
+            // Set a default voice
+            $select.val('Salli');
+        });
+    }
+
+    // --- Event Handlers ---
+    $(document).ready(function() {
+      setUpVoiceSelect();
+      
+      $('#main-form').on('submit', function(e) {
+        e.preventDefault();
+        const text = $('#ipa-text').val().trim();
+        const voiceId = $('#voice-select').val();
+        if (text && voiceId) {
+          sendToPolly(text, voiceId);
+        }
+      });
+
+      $('.ipa-char').on('click', function() {
+        const char = $(this).text();
+        const voiceId = $('#voice-select').val();
+        $('#ipa-text').val(char);
+        if (voiceId) {
+          sendToPolly(char, voiceId);
+        }
+      });
+    });
+  </script>
+
+</body>
+</html>
